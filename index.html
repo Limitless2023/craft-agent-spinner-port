@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Spinner → Craft Agents</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', themeVariables: {
+      primaryColor: '#d77757',
+      primaryTextColor: '#fff',
+      primaryBorderColor: '#f59575',
+      lineColor: '#888',
+      secondaryColor: '#2a2a2a',
+      tertiaryColor: '#333',
+    }});
+  </script>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #171717;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --text: #e5e5e5;
+      --text-dim: #888;
+      --orange: rgb(215, 119, 87);
+      --orange-hi: rgb(245, 149, 117);
+      --accent: #f59e0b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 80px 24px 60px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(215,119,87,0.08) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--orange); }
+    .hero p {
+      color: var(--text-dim);
+      font-size: 1.15rem;
+      max-width: 640px;
+      margin: 0 auto 32px;
+    }
+    .hero-badges {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .badge strong { color: var(--text); }
+
+    /* Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-child { border-bottom: none; }
+    section h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+    section h2 span { color: var(--orange); }
+    section h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 32px 0 16px;
+      color: var(--text);
+    }
+
+    /* Spinner Demo */
+    .spinner-demo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .spinner-glyph {
+      color: var(--orange);
+      font-family: monospace;
+      font-size: 13px;
+      animation: spin-chars 1.44s steps(12) infinite;
+    }
+    @keyframes spin-chars {
+      0% { content: '·'; } 8.33% { content: '✢'; } 16.66% { content: '✳'; }
+      25% { content: '✶'; } 33.33% { content: '✻'; } 41.66% { content: '✽'; }
+      50% { content: '✻'; } 58.33% { content: '✶'; } 66.66% { content: '✳'; }
+      75% { content: '✢'; } 83.33% { content: '·'; }
+    }
+    .glimmer-text {
+      background: linear-gradient(90deg, var(--orange) 0%, var(--orange) 30%, var(--orange-hi) 50%, var(--orange) 70%, var(--orange) 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: glimmer 2s ease-in-out infinite;
+      font-weight: 500;
+    }
+    @keyframes glimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    .timer { color: var(--text-dim); opacity: 0.5; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+    /* Comparison Table */
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .comparison-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .comparison-card.after { border-color: rgba(215,119,87,0.3); }
+    .comparison-card h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+    .comparison-card.after h4 { color: var(--orange); }
+    .comparison-card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .comparison-card li {
+      padding: 6px 0;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+    }
+    .comparison-card li::before {
+      content: '→ ';
+      color: var(--text-dim);
+      opacity: 0.4;
+    }
+    .comparison-card.after li { color: var(--text); }
+    .comparison-card.after li::before { color: var(--orange); opacity: 1; }
+
+    /* Mode Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 32px;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    th {
+      color: var(--text-dim);
+      font-weight: 500;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td { color: var(--text); }
+    td code {
+      background: var(--surface2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--orange);
+    }
+
+    /* Diagram */
+    .diagram-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      margin: 24px 0;
+      overflow-x: auto;
+    }
+    .diagram-container h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-card .number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Code block */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--text-dim);
+      margin: 16px 0;
+    }
+    .code-block .keyword { color: #c792ea; }
+    .code-block .string { color: #c3e88d; }
+    .code-block .comment { color: #546e7a; }
+    .code-block .orange { color: var(--orange); }
+
+    /* Verbs Cloud */
+    .verbs-cloud {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .verb-tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .verb-tag.highlight {
+      border-color: rgba(215,119,87,0.4);
+      color: var(--orange);
+    }
+
+    /* Colors */
+    .color-swatches {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .swatch-color {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+    }
+    .swatch-info .name { font-size: 0.85rem; font-weight: 500; }
+    .swatch-info .value { font-size: 0.75rem; color: var(--text-dim); }
+
+    /* File List */
+    .file-list {
+      display: grid;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+    }
+    .file-item .tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .file-item .tag.new { background: rgba(16,185,129,0.15); color: #10b981; }
+    .file-item .tag.mod { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .file-item .path { color: var(--text-dim); font-family: monospace; font-size: 0.8rem; flex: 1; }
+    .file-item .desc { color: var(--text); }
+
+    /* Footer */
+    footer {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--orange); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      .comparison { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>Claude Code <span>Spinner</span> → Craft Agents</h1>
+  <p>将 Claude Code CLI 的标志性加载动画系统完整移植到 Craft Agents GUI 环境，保留流光扫过、旋转字符、187 个随机动词、卡住变红等全部核心体验。</p>
+  <div class="hero-badges">
+    <span class="badge"><strong>14</strong> 文件改动</span>
+    <span class="badge"><strong>~200</strong> 行代码</span>
+    <span class="badge"><strong>187</strong> 搞怪动词</span>
+    <span class="badge"><strong>4</strong> 动画模式</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Live Demo -->
+<section>
+  <h2>✦ <span>Live</span> Preview</h2>
+  <div class="spinner-demo">
+    <span class="spinner-glyph">✶</span>
+    <span class="glimmer-text">Flibbertigibbeting…</span>
+    <span class="timer">12s</span>
+  </div>
+  <div class="comparison">
+    <div class="comparison-card">
+      <h4>Before</h4>
+      <ul>
+        <li>九宫格 CSS spinner</li>
+        <li>50 个固定短句循环</li>
+        <li>无模式区分</li>
+        <li>无异常反馈</li>
+        <li>灰色</li>
+      </ul>
+    </div>
+    <div class="comparison-card after">
+      <h4>After</h4>
+      <ul>
+        <li>Claude Code 旋转字符 ·✢✳✶✻✽</li>
+        <li>187 个搞怪随机动词</li>
+        <li>4 种动画模式（不同颜色/速度/效果）</li>
+        <li>3s 无 token → 渐变到红色</li>
+        <li>Claude 品牌橙 rgb(215,119,87)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section>
+  <h2>🏗️ <span>三层</span>架构</h2>
+
+  <div class="diagram-container">
+    <h4>数据流架构</h4>
+    <pre class="mermaid">
+graph TD
+    subgraph "Layer 1: Backend 事件发射"
+        A["ClaudeAgent.chat()"] -->|"yield requesting"| B["ClaudeEventAdapter"]
+        B -->|"message_start"| C["thinking"]
+        B -->|"first text_delta"| D["responding"]
+        B -->|"tool_block_start"| E["tool_use"]
+        C & D & E --> F["SessionManager"]
+        F -->|"sendEvent via IPC"| G["Renderer"]
+    end
+
+    subgraph "Layer 2: Event Processing 状态存储"
+        G --> H["processEvent()"]
+        H --> I["handleAgentState()"]
+        I --> J["session.agentState"]
+    end
+
+    subgraph "Layer 3: UI 动画渲染"
+        J --> K["AgentSpinner"]
+        K --> L["Spinner Glyph"]
+        K --> M["GlimmerText"]
+        K --> N["Random Verb"]
+        K --> O["Stalled Detection"]
+    end
+
+    style A fill:#d77757,color:#fff
+    style K fill:#d77757,color:#fff
+    style N fill:#f59e0b,color:#fff
+    </pre>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="number">3</div>
+      <div class="label">架构层级</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">4</div>
+      <div class="label">新建文件</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">10</div>
+      <div class="label">修改文件</div>
+    </div>
+    <div class="stat-card">
+      <div class="number">50ms</div>
+      <div class="label">帧间隔</div>
+    </div>
+  </div>
+</section>
+
+<!-- State Machine -->
+<section>
+  <h2>🔄 <span>状态</span>转换</h2>
+
+  <div class="diagram-container">
+    <h4>Agent Streaming State Machine</h4>
+    <pre class="mermaid">
+stateDiagram-v2
+    [*] --> requesting: chat() called
+    requesting --> thinking: message_start
+    thinking --> responding: first text_delta
+    responding --> tool_use: tool_block_start
+    tool_use --> thinking: next API roundtrip
+    responding --> [*]: complete
+    tool_use --> [*]: complete
+    </pre>
+  </div>
+
+  <table>
+    <tr>
+      <th>模式</th>
+      <th>触发时机</th>
+      <th>流光方向</th>
+      <th>速度</th>
+      <th>颜色</th>
+      <th>特殊效果</th>
+    </tr>
+    <tr>
+      <td><code>requesting</code></td>
+      <td>chat() 调用后</td>
+      <td>左→右</td>
+      <td>50ms/step</td>
+      <td>Claude 橙</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code>thinking</code></td>
+      <td>message_start</td>
+      <td>右→左</td>
+      <td>200ms/step</td>
+      <td>灰色</td>
+      <td>3s 后呼吸光晕</td>
+    </tr>
+    <tr>
+      <td><code>responding</code></td>
+      <td>第一个 text_delta</td>
+      <td>右→左</td>
+      <td>200ms/step</td>
+      <td>Claude 橙</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code>tool_use</code></td>
+      <td>tool_block_start</td>
+      <td>右→左</td>
+      <td>200ms/step</td>
+      <td>Claude 橙</td>
+      <td>正弦脉冲</td>
+    </tr>
+  </table>
+</section>
+
+<!-- Random Verbs -->
+<section>
+  <h2>🎲 <span>187</span> 随机动词</h2>
+  <p style="color:var(--text-dim);margin-bottom:24px">完整复制自 Claude Code <code style="color:var(--orange)">spinnerVerbs.ts</code>。每次 mode 切换随机换词。</p>
+
+  <div class="verbs-cloud">
+    <span class="verb-tag highlight">Flibbertigibbeting</span>
+    <span class="verb-tag">Accomplishing</span>
+    <span class="verb-tag highlight">Caramelizing</span>
+    <span class="verb-tag">Bootstrapping</span>
+    <span class="verb-tag">Brewing</span>
+    <span class="verb-tag highlight">Clauding</span>
+    <span class="verb-tag">Cogitating</span>
+    <span class="verb-tag">Crystallizing</span>
+    <span class="verb-tag highlight">Discombobulating</span>
+    <span class="verb-tag">Fermenting</span>
+    <span class="verb-tag">Gallivanting</span>
+    <span class="verb-tag highlight">Gitifying</span>
+    <span class="verb-tag">Hullaballooing</span>
+    <span class="verb-tag">Jitterbugging</span>
+    <span class="verb-tag highlight">Moonwalking</span>
+    <span class="verb-tag">Percolating</span>
+    <span class="verb-tag highlight">Prestidigitating</span>
+    <span class="verb-tag">Quantumizing</span>
+    <span class="verb-tag highlight">Razzle-dazzling</span>
+    <span class="verb-tag">Sautéing</span>
+    <span class="verb-tag">Spelunking</span>
+    <span class="verb-tag highlight">Whatchamacalliting</span>
+    <span class="verb-tag">Zigzagging</span>
+    <span class="verb-tag">+164 more…</span>
+  </div>
+
+  <h3>优先级链（对齐 Claude Code）</h3>
+  <div class="code-block">
+    <span class="comment">// Claude Code Spinner.tsx:168-170</span><br>
+    <span class="keyword">const</span> displayMessage = <span class="orange">statusMessage</span> <span class="comment">// 最高：系统覆盖（如 "Compacting…"）</span><br>
+    &nbsp;&nbsp;?? <span class="orange">todo?.activeForm</span> <span class="comment">// 次高：todo 进行时描述</span><br>
+    &nbsp;&nbsp;?? <span class="orange">randomVerb</span> <span class="comment">// 最低：随机兜底</span>
+  </div>
+</section>
+
+<!-- Colors -->
+<section>
+  <h2>🎨 <span>颜色</span>系统</h2>
+  <p style="color:var(--text-dim);margin-bottom:24px">所有颜色直接取自 Claude Code 源码 <code style="color:var(--orange)">src/utils/theme.ts</code></p>
+
+  <div class="color-swatches">
+    <div class="swatch">
+      <div class="swatch-color" style="background:rgb(215,119,87)"></div>
+      <div class="swatch-info">
+        <div class="name">Claude Orange</div>
+        <div class="value">rgb(215, 119, 87)</div>
+      </div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:rgb(245,149,117)"></div>
+      <div class="swatch-info">
+        <div class="name">Claude Shimmer</div>
+        <div class="value">rgb(245, 149, 117)</div>
+      </div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:rgb(171,43,63)"></div>
+      <div class="swatch-info">
+        <div class="name">Stalled Red</div>
+        <div class="value">rgb(171, 43, 63)</div>
+      </div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:rgb(153,153,153)"></div>
+      <div class="swatch-info">
+        <div class="name">Thinking Gray</div>
+        <div class="value">rgb(153, 153, 153)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- File Changes -->
+<section>
+  <h2>📁 <span>文件</span>清单</h2>
+
+  <h3>新增 (4 files)</h3>
+  <div class="file-list">
+    <div class="file-item">
+      <span class="tag new">NEW</span>
+      <span class="path">AgentSpinner/AgentSpinner.tsx</span>
+      <span class="desc">主组件：glyph + glimmer + stalled + verbs</span>
+    </div>
+    <div class="file-item">
+      <span class="tag new">NEW</span>
+      <span class="path">AgentSpinner/GlimmerText.tsx</span>
+      <span class="desc">流光文字（CSS gradient-clip）</span>
+    </div>
+    <div class="file-item">
+      <span class="tag new">NEW</span>
+      <span class="path">AgentSpinner/useAnimationLoop.ts</span>
+      <span class="desc">50ms 共享动画时钟</span>
+    </div>
+    <div class="file-item">
+      <span class="tag new">NEW</span>
+      <span class="path">AgentSpinner/index.ts</span>
+      <span class="desc">Barrel 导出</span>
+    </div>
+  </div>
+
+  <h3>修改 (10 files)</h3>
+  <div class="file-list">
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">core/types/message.ts</span>
+      <span class="desc">agent_state 事件 + AgentStreamState</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">shared/agent/claude-agent.ts</span>
+      <span class="desc">yield 'requesting' state</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">shared/agent/.../event-adapter.ts</span>
+      <span class="desc">Emit thinking / responding / tool_use</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">shared/protocol/dto.ts</span>
+      <span class="desc">SessionEvent + Session.agentState</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">server-core/.../SessionManager.ts</span>
+      <span class="desc">Forward agent_state 事件</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">renderer/event-processor/*</span>
+      <span class="desc">Types + Processor + Handler</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">renderer/.../ChatDisplay.tsx</span>
+      <span class="desc">AgentSpinner 替换 ProcessingIndicator</span>
+    </div>
+    <div class="file-item">
+      <span class="tag mod">MOD</span>
+      <span class="path">renderer/index.css</span>
+      <span class="desc">background-clip: text CSS class</span>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  Built with Craft Agents &middot; Powered by Claude &middot;
+  <a href="https://github.com/Limitless2023/craft-agent-spinner-port">Source on GitHub</a>
+</footer>
+
+</body>
+</html>
